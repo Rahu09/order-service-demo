@@ -1,6 +1,7 @@
 package io.github.rahu09.orderservice.order;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -22,5 +23,9 @@ public class OrderService {
 
 	public Order get(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
+	}
+
+	public List<Order> findAll() {
+		return repository.findAll();
 	}
 }

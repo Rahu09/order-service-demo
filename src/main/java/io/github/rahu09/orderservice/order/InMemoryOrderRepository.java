@@ -1,5 +1,6 @@
 package io.github.rahu09.orderservice.order;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,5 +21,10 @@ public class InMemoryOrderRepository implements OrderRepository {
 	@Override
 	public Optional<Order> findById(UUID id) {
 		return Optional.ofNullable(orders.get(id));
+	}
+
+	@Override
+	public List<Order> findAll() {
+		return List.copyOf(orders.values());
 	}
 }
