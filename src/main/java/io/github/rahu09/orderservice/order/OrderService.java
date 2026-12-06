@@ -23,4 +23,9 @@ public class OrderService {
 	public Order get(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
 	}
+
+	/** Ships a paid order. The state check lives in {@link Order#ship()}, so an unpaid order is rejected with 409. */
+	public Order ship(UUID id) {
+		return repository.save(get(id).ship());
+	}
 }

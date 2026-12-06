@@ -27,6 +27,11 @@ public class OrderController {
 		return ResponseEntity.created(URI.create("/orders/" + order.id())).body(order);
 	}
 
+	@PostMapping("/{id}/ship")
+	public Order ship(@PathVariable UUID id) {
+		return service.ship(id);
+	}
+
 	@GetMapping("/{id}")
 	public Order get(@PathVariable UUID id) {
 		return service.get(id);

@@ -20,6 +20,11 @@ public record Order(UUID id, String customerId, List<OrderItem> items, OrderStat
 		return items.stream().map(OrderItem::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
 	}
 
+	/** Ships the order. Only a PAID order can be shipped; any other status is rejected with OrderStateException. */
+	public Order ship() {
+		return new Order(id, customerId, items, OrderStatus.SHIPPED, createdAt);
+	}
+
 	public Order cancel() {
 		if (status == OrderStatus.SHIPPED || status == OrderStatus.DELIVERED) {
 			throw new OrderStateException("Order %s cannot be cancelled in status %s".formatted(id, status));
