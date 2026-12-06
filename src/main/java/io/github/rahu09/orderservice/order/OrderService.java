@@ -23,4 +23,9 @@ public class OrderService {
 	public Order get(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
 	}
+
+	public Order addItem(UUID id, AddItemRequest request) {
+		Order order = get(id);
+		return repository.save(order.withItem(new OrderItem(request.sku(), request.quantity(), request.unitPrice())));
+	}
 }
