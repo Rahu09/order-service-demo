@@ -2,6 +2,7 @@ package io.github.rahu09.orderservice.order;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -18,6 +19,15 @@ public record Order(UUID id, String customerId, List<OrderItem> items, OrderStat
 
 	public BigDecimal total() {
 		return items.stream().map(OrderItem::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
+	public Order withItem(OrderItem item) {
+		if (status != OrderStatus.CREATED) {
+			throw new OrderStateException("Items can only be added to order %s while it is CREATED, not %s".formatted(id, status));
+		}
+		var newItems = new ArrayList<>(items);
+		newItems.add(item);
+		return new Order(id, customerId, newItems, status, createdAt);
 	}
 
 	public Order cancel() {
