@@ -1,5 +1,6 @@
 package io.github.rahu09.orderservice.order;
 
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,5 +21,12 @@ public class InMemoryOrderRepository implements OrderRepository {
 	@Override
 	public Optional<Order> findById(UUID id) {
 		return Optional.ofNullable(orders.get(id));
+	}
+
+	@Override
+	public Optional<Order> findLatestByCustomer(String customerId) {
+		return orders.values().stream()
+				.filter(o -> o.customerId().equals(customerId))
+				.max(Comparator.comparing(Order::createdAt));
 	}
 }

@@ -23,4 +23,10 @@ public class OrderService {
 	public Order get(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
 	}
+
+	public OrderSummary latestFor(String customerId) {
+		return repository.findLatestByCustomer(customerId)
+				.map(OrderSummary::of)
+				.orElseThrow(() -> new NoOrdersForCustomerException(customerId));
+	}
 }

@@ -13,4 +13,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	ProblemDetail notFound(OrderNotFoundException e) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
 	}
+
+	@ExceptionHandler(NoOrdersForCustomerException.class)
+	ProblemDetail noOrders(NoOrdersForCustomerException e) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+	}
 }

@@ -29,4 +29,9 @@ class OrderServiceTest {
 	void unknownOrderIsNotFound() {
 		assertThatThrownBy(() -> service.get(UUID.randomUUID())).isInstanceOf(OrderNotFoundException.class);
 	}
+
+	@Test
+	void latestForCustomerWithoutOrdersFailsWithDomainException() {
+		assertThatThrownBy(() -> service.latestFor("c-unknown")).isInstanceOf(NoOrdersForCustomerException.class);
+	}
 }
