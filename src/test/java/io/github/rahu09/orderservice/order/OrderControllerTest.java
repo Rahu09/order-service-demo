@@ -11,11 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.client.RestClient;
 
 class OrderControllerTest {
 
 	private final MockMvc mvc = MockMvcBuilders
-			.standaloneSetup(new OrderController(new OrderService(new InMemoryOrderRepository())))
+			.standaloneSetup(new OrderController(new OrderService(new InMemoryOrderRepository(), new PaymentStatusClient(RestClient.builder().baseUrl("http://payments.invalid")))))
 			.setControllerAdvice(new ApiExceptionHandler())
 			.build();
 
