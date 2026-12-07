@@ -1,5 +1,7 @@
 package io.github.rahu09.orderservice.order;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,5 +22,12 @@ public class InMemoryOrderRepository implements OrderRepository {
 	@Override
 	public Optional<Order> findById(UUID id) {
 		return Optional.ofNullable(orders.get(id));
+	}
+
+	@Override
+	public List<Order> findCreatedBetween(Instant from, Instant to) {
+		return orders.values().stream()
+				.filter(o -> !o.createdAt().isBefore(from) && o.createdAt().isBefore(to))
+				.toList();
 	}
 }
