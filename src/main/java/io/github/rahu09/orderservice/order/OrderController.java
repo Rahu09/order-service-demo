@@ -27,6 +27,11 @@ public class OrderController {
 		return ResponseEntity.created(URI.create("/orders/" + order.id())).body(order);
 	}
 
+	@PostMapping("/{id}/payments")
+	public Order pay(@PathVariable UUID id, @Valid @RequestBody PaymentRequest request) {
+		return service.pay(id, request.amount());
+	}
+
 	@GetMapping("/{id}")
 	public Order get(@PathVariable UUID id) {
 		return service.get(id);

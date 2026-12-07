@@ -1,5 +1,6 @@
 package io.github.rahu09.orderservice.order;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,10 @@ public class OrderService {
 				.map(i -> new OrderItem(i.sku(), i.quantity(), i.unitPrice()))
 				.toList();
 		return repository.save(new Order(UUID.randomUUID(), request.customerId(), items, OrderStatus.CREATED, Instant.now()));
+	}
+
+	public Order pay(UUID id, BigDecimal amount) {
+		return repository.save(get(id).pay(amount));
 	}
 
 	public Order get(UUID id) {
