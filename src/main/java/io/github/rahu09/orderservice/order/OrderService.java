@@ -8,9 +8,11 @@ import org.springframework.stereotype.Service;
 public class OrderService {
 
 	private final OrderRepository repository;
+	private final CancellationNotifier notifier;
 
-	public OrderService(OrderRepository repository) {
+	public OrderService(OrderRepository repository, CancellationNotifier notifier) {
 		this.repository = repository;
+		this.notifier = notifier;
 	}
 
 	public Order create(CreateOrderRequest request) {
@@ -18,6 +20,12 @@ public class OrderService {
 				.map(i -> new OrderItem(i.sku(), i.quantity(), i.unitPrice()))
 				.toList();
 		return repository.save(new Order(UUID.randomUUID(), request.customerId(), items, OrderStatus.CREATED, Instant.now()));
+	}
+
+	public Order cancel(UUID id) {
+		Order cancelled = repository.save(get(id).cancel());
+		notifier.orderCancelled(cancelled);
+		return cancelled;
 	}
 
 	public Order get(UUID id) {
