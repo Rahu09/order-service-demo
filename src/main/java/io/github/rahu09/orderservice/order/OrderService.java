@@ -8,9 +8,11 @@ import org.springframework.stereotype.Service;
 public class OrderService {
 
 	private final OrderRepository repository;
+	private final PaymentStatusClient payments;
 
-	public OrderService(OrderRepository repository) {
+	public OrderService(OrderRepository repository, PaymentStatusClient payments) {
 		this.repository = repository;
+		this.payments = payments;
 	}
 
 	public Order create(CreateOrderRequest request) {
@@ -18,6 +20,10 @@ public class OrderService {
 				.map(i -> new OrderItem(i.sku(), i.quantity(), i.unitPrice()))
 				.toList();
 		return repository.save(new Order(UUID.randomUUID(), request.customerId(), items, OrderStatus.CREATED, Instant.now()));
+	}
+
+	public PaymentStatus paymentStatus(UUID id) {
+		return payments.statusOf(get(id).id());
 	}
 
 	public Order get(UUID id) {

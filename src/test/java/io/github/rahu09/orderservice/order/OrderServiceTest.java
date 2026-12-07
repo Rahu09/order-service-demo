@@ -6,11 +6,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.web.client.RestClient;
 import org.junit.jupiter.api.Test;
 
 class OrderServiceTest {
 
-	private final OrderService service = new OrderService(new InMemoryOrderRepository());
+	private final OrderService service = new OrderService(new InMemoryOrderRepository(), new PaymentStatusClient(RestClient.builder().baseUrl("http://payments.invalid")));
 
 	private CreateOrderRequest request() {
 		return new CreateOrderRequest("c-1", List.of(new CreateOrderRequest.Item("sku-1", 2, new BigDecimal("5.00"))));
