@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class OrderControllerTest {
 
 	private final MockMvc mvc = MockMvcBuilders
-			.standaloneSetup(new OrderController(new OrderService(new InMemoryOrderRepository())))
+			.standaloneSetup(new OrderController(new OrderService(new InMemoryOrderRepository(), new PurchaseLimits())))
 			.setControllerAdvice(new ApiExceptionHandler())
 			.build();
 

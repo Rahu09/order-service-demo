@@ -8,12 +8,16 @@ import org.springframework.stereotype.Service;
 public class OrderService {
 
 	private final OrderRepository repository;
+	private final PurchaseLimits limits;
 
-	public OrderService(OrderRepository repository) {
+	public OrderService(OrderRepository repository, PurchaseLimits limits) {
 		this.repository = repository;
+		this.limits = limits;
 	}
 
 	public Order create(CreateOrderRequest request) {
+		request.items().stream().map(CreateOrderRequest.Item::sku).distinct()
+				.forEach(sku -> limits.claim(request.customerId(), sku));
 		var items = request.items().stream()
 				.map(i -> new OrderItem(i.sku(), i.quantity(), i.unitPrice()))
 				.toList();
