@@ -2,6 +2,7 @@ package io.github.rahu09.orderservice.order;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -18,6 +19,12 @@ public record Order(UUID id, String customerId, List<OrderItem> items, OrderStat
 
 	public BigDecimal total() {
 		return items.stream().map(OrderItem::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
+	/** Splits the total into {@code count} monthly installments that add up to the total. */
+	public List<BigDecimal> installments(int count) {
+		BigDecimal each = total().divide(BigDecimal.valueOf(count));
+		return Collections.nCopies(count, each);
 	}
 
 	public Order cancel() {

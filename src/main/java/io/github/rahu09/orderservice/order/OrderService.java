@@ -20,6 +20,11 @@ public class OrderService {
 		return repository.save(new Order(UUID.randomUUID(), request.customerId(), items, OrderStatus.CREATED, Instant.now()));
 	}
 
+	public InstallmentPlan installments(UUID id, int count) {
+		Order order = get(id);
+		return new InstallmentPlan(order.id(), order.total(), order.installments(count));
+	}
+
 	public Order get(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
 	}
