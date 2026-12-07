@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -23,6 +25,22 @@ class OrderServiceTest {
 		assertThat(service.get(created.id())).isEqualTo(created);
 		assertThat(created.status()).isEqualTo(OrderStatus.CREATED);
 		assertThat(created.total()).isEqualByComparingTo("10.00");
+	}
+
+	@Test
+	void summarisesTodaysOrders() {
+		service.create(request());
+		service.create(request());
+
+		DailySummary today = service.dailySummary(LocalDate.now(ZoneOffset.UTC));
+
+		assertThat(today.orders()).isEqualTo(2);
+		assertThat(today.revenue()).isEqualByComparingTo("20.00");
+	}
+
+	@Test
+	void anEmptyDayHasNoOrders() {
+		assertThat(service.dailySummary(LocalDate.of(2020, 1, 1)).orders()).isZero();
 	}
 
 	@Test
