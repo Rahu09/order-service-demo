@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 class OrderServiceTest {
 
-	private final OrderService service = new OrderService(new InMemoryOrderRepository());
+	private final OrderService service = new OrderService(new InMemoryOrderRepository(), new PurchaseLimits());
 
 	private CreateOrderRequest request() {
 		return new CreateOrderRequest("c-1", List.of(new CreateOrderRequest.Item("sku-1", 2, new BigDecimal("5.00"))));
@@ -23,6 +23,14 @@ class OrderServiceTest {
 		assertThat(service.get(created.id())).isEqualTo(created);
 		assertThat(created.status()).isEqualTo(OrderStatus.CREATED);
 		assertThat(created.total()).isEqualByComparingTo("10.00");
+	}
+
+	@Test
+	void aFreeSampleCanBeOrderedOnce() {
+		var sample = new CreateOrderRequest("c-1", List.of(new CreateOrderRequest.Item("sku-free-sample", 1, new BigDecimal("0.01"))));
+		service.create(sample);
+
+		assertThatThrownBy(() -> service.create(sample)).isInstanceOf(PurchaseLimitException.class);
 	}
 
 	@Test
