@@ -26,6 +26,24 @@ class OrderServiceTest {
 	}
 
 	@Test
+	void splitsTheTotalIntoEqualInstallments() {
+		Order created = service.create(request());
+
+		InstallmentPlan plan = service.installments(created.id(), 2);
+
+		assertThat(plan.installments()).hasSize(2).allSatisfy(part -> assertThat(part).isEqualByComparingTo("5.00"));
+	}
+
+	@Test
+	void theLastInstallmentTakesTheRemainderCent() {
+		Order created = service.create(request());
+
+		InstallmentPlan plan = service.installments(created.id(), 3);
+
+		assertThat(plan.installments()).extracting(BigDecimal::toPlainString).containsExactly("3.33", "3.33", "3.34");
+	}
+
+	@Test
 	void unknownOrderIsNotFound() {
 		assertThatThrownBy(() -> service.get(UUID.randomUUID())).isInstanceOf(OrderNotFoundException.class);
 	}

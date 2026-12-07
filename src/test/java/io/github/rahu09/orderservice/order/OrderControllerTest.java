@@ -38,6 +38,11 @@ class OrderControllerTest {
 	}
 
 	@Test
+	void installmentCountOutOfRangeReturns400() throws Exception {
+		mvc.perform(get("/orders/" + UUID.randomUUID() + "/installments").param("count", "0")).andExpect(status().isBadRequest());
+	}
+
+	@Test
 	void unknownOrderReturns404() throws Exception {
 		mvc.perform(get("/orders/" + UUID.randomUUID())).andExpect(status().isNotFound());
 	}
