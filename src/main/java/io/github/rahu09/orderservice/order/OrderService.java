@@ -20,6 +20,10 @@ public class OrderService {
 		return repository.save(new Order(UUID.randomUUID(), request.customerId(), items, OrderStatus.CREATED, Instant.now()));
 	}
 
+	public Order removeItem(UUID id, String sku) {
+		return repository.save(get(id).removeItem(sku));
+	}
+
 	public Order get(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
 	}

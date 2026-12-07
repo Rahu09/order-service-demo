@@ -2,6 +2,7 @@ package io.github.rahu09.orderservice.order;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -18,6 +19,16 @@ public record Order(UUID id, String customerId, List<OrderItem> items, OrderStat
 
 	public BigDecimal total() {
 		return items.stream().map(OrderItem::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
+	/** Removes every line with the given SKU. Only CREATED orders can change. */
+	public Order removeItem(String sku) {
+		if (status != OrderStatus.CREATED) {
+			throw new OrderStateException("Order %s cannot change in status %s".formatted(id, status));
+		}
+		List<OrderItem> remaining = new ArrayList<>(items);
+		remaining.removeIf(item -> item.sku().equals(sku));
+		return new Order(id, customerId, remaining, status, createdAt);
 	}
 
 	public Order cancel() {
