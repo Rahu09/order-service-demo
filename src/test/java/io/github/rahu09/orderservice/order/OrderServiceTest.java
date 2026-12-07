@@ -26,6 +26,20 @@ class OrderServiceTest {
 	}
 
 	@Test
+	void payingTheTotalMarksTheOrderPaid() {
+		Order created = service.create(request());
+
+		assertThat(service.pay(created.id(), new BigDecimal("10.00")).status()).isEqualTo(OrderStatus.PAID);
+	}
+
+	@Test
+	void aDifferentAmountIsRejected() {
+		Order created = service.create(request());
+
+		assertThatThrownBy(() -> service.pay(created.id(), new BigDecimal("9.99"))).isInstanceOf(OrderStateException.class);
+	}
+
+	@Test
 	void unknownOrderIsNotFound() {
 		assertThatThrownBy(() -> service.get(UUID.randomUUID())).isInstanceOf(OrderNotFoundException.class);
 	}
