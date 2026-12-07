@@ -16,3 +16,6 @@ When a change introduces or starts throwing a domain exception, `ApiExceptionHan
 
 ## ERR-05 Fail fast on invalid state
 Records reject invalid values in their compact constructor (`Objects.requireNonNull`, range checks), and state transitions check the current state before changing it. An object in an impossible state must not be constructible.
+
+## ERR-06 Restore the interrupt flag
+A `catch (InterruptedException e)` calls `Thread.currentThread().interrupt()` and stops the work (usually by throwing). Never swallow it, log it and carry on, or retry: that hides a shutdown or a cancelled request and keeps the thread busy.

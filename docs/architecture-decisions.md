@@ -13,3 +13,6 @@ Services depend on the `OrderRepository` interface, never on `InMemoryOrderRepos
 
 ## ARC-04 Constructor injection only
 Dependencies are `final` fields set through the constructor. No field injection (`@Autowired` on fields), no static mutable state and no hand-made singletons.
+
+## ARC-05 Outbound HTTP calls have timeouts
+Every `RestClient` that calls another service is built with a connect timeout and a read timeout from configuration (`orders.http.connect-timeout`, default 1 s, and `orders.http.read-timeout`, default 2 s), through `JdkClientHttpRequestFactory`. A client without timeouts (`RestClient.create()` or a bare `RestClient.builder()`) waits forever when the other service hangs and ties up a request thread.
